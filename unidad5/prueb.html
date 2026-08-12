@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background-color: #000;
+        }
+
+        h1 {
+            font-family: Arial;
+            color: red;
+            text-align: center;
+        }
+
+        .wrapper {
+            display: grid;
+            grid-template-columns: repeat(3,100%);
+            overflow:hidden;
+            scroll-behavior: smooth;
+        }
+
+        section {
+            width: 100%;
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(5, auto);
+            margin: 20px 0;
+
+            .item {
+                padding: 0 2px;
+                transition: $duration all;
+
+                &:hover {
+                    margin: 0 40px;
+                    transform: scale(1.2);
+                }
+
+            }
+
+            a {
+                position: absolute;
+                color: #fff;
+                text-decoration: none;
+                font-size: 6em;
+                background:rgb(0,0,0);
+                width: 80px;
+                padding: 20px;
+                text-align: center;
+                z-index: 1;
+
+                &:nth-of-type(1) {
+                    top:0; bottom:0; left:0;
+                    background: linear-gradient(-90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 100%);
+                }
+                &:nth-of-type(2) {
+                    top:0; bottom:0; right: 0;
+                    background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 100%);
+                }
+
+            }
+
+        }
+    </style>
+</head>
+<body>
+    <h1>NETFLIX</h1>
+    <div class="wrapper">
+        <section id="section1">
+            <a href="#section3">‹</a>
+            <div class="item">
+                <img src="img1.jpg" alt="Describe Image">
+            </div>
+            <div class="item">
+                <img src="img2.jpg" alt="Describe Image">
+            </div>
+            <div class="item">
+                <img src="img3.jpg" alt="Describe Image">
+            </div>
+            <div class="item">
+                <img src="img4.jpg" alt="Describe Image">
+            </div>
+            <div class="item">
+                <img src="img5.jpg" alt="Describe Image">
+            </div>
+            <a href="#section2">›</a>
+        </section>
+        <section id="section2">
+            <a href="#section1">‹</a>
+            <div class="item">
+                <img src="img6.jpg" alt="Describe Image">
+            </div>
+            <div class="item">
+                <img src="img7.jpg" alt="Describe Image">
+            </div>
+            <div class="item">
+                <img src="img8.jpg" alt="Describe Image">
+            </div>
+            <div class="item">
+                <img src="img9.jpg" alt="Describe Image">
+            </div>
+            <div class="item">
+                <img src="img10.jpg" alt="Describe Image">
+            </div>
+            <a href="#section3">›</a>
+        </section>
+
+        <section id="section3">
+            <a href="#section2">‹</a>
+            <div class="item">
+                <img src="img11.jpg" alt="Describe Image">
+            </div>
+            <div class="item">
+                <img src="img12.jpg" alt="Describe Image">
+            </div>
+            <div class="item">
+                <img src="img13.jpg" alt="Describe Image">
+            </div>
+            <div class="item">
+                <img src="img14.jpg" alt="Describe Image">
+            </div>
+            <div class="item">
+                <img src="img15.jpg" alt="Describe Image">
+            </div>
+            <a href="#section1">›</a>
+        </section>
+    </div>
+    
+</body>
+
+</html>

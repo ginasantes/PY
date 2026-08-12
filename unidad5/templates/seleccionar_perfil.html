@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seleccionar Perfil</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #141414;
+            color: #e5e5e5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        .perfiles-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap; /* Permite que los perfiles se envuelvan a la siguiente fila en pantallas pequeñas */
+            justify-content: center; /* Centra los perfiles horizontalmente */
+        }
+        .perfil-link {
+            text-decoration: none;
+            color: inherit;
+        }
+        .perfil {
+            background-color: #222;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease-in-out;
+            width: 150px; /* Ancho fijo para los perfiles */
+            height: 150px; /* Alto fijo para los perfiles */
+            display: flex; /* Para centrar el contenido verticalmente */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .perfil:hover {
+            transform: scale(1.1);
+        }
+        .perfil-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            background-color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .perfil-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .perfil-nombre {
+            font-weight: bold;
+            margin-top: 10px; /* Espacio entre el avatar y el nombre */
+        }
+        .opciones-perfil { /* Contenedor para los botones de agregar y editar */
+            display: flex;
+            gap: 10px;
+            margin-top: 20px; /* Espacio sobre los botones */
+            justify-content: center; /* Centra los botones */
+        }
+        .opciones-perfil a {
+            background-color: #e50914;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease;
+            text-decoration: none;
+        }
+        .opciones-perfil a:hover {
+            background-color: #c40812;
+        }
+    </style>
+</head>
+<body>
+    <h1>¿Quién está viendo?</h1>
+    <div class="perfiles-container">
+        {% for perfil in perfiles %}
+        <a href="/seleccionar_perfil/{{ perfil.id }}" class="perfil-link">
+            <div class="perfil">
+                <div class="perfil-avatar">
+                    {% if perfil.foto %}
+                    <img src="{{ url_for('static', filename=perfil.foto) }}" alt="{{ perfil.nombre }}">
+                    {% else %}
+                    {{ perfil.nombre[0]|upper }}
+                    {% endif %}
+                </div>
+                <div class="perfil-nombre">{{ perfil.nombre }}</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    <div class="opciones-perfil">
+        <a href="/agregar_perfil">Agregar Perfil</a>
+        <a href="/editar_perfiles">Editar Perfiles</a>
+         <a href="/login">Inicio</a>
+         <a href="/eliminar_perfiles">Eliminar perfiles</a>
+    
+    </div>
+</body>
+</html>

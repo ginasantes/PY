@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TECFLIX - Catálogo de Películas</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #141414;
+            color: #e5e5e5;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .tecflix-header {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.6);
+            color: #e50914;
+            padding: 8px 30px;
+            border-radius: 10px;
+            font-size: 48px;
+            font-weight: 900;
+            z-index: 2000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+            text-shadow: 2px 2px 6px black;
+            letter-spacing: 2px;
+        }
+
+        .main-carousel {
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .main-carousel-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-start;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        .main-carousel-item.active {
+            opacity: 1;
+        }
+
+        .main-carousel-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+            filter: brightness(0.7);
+        }
+
+        .main-carousel-info {
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            width: 50%;
+            max-width: 600px;
+        }
+
+        .main-carousel-info h3 {
+            margin: 0;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .main-carousel-info p {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .main-carousel-btn {
+            background-color: #e50914;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .main-carousel-btn:hover {
+            background-color: #f40612;
+            transform: scale(1.05);
+        }
+
+        .genre-section {
+            margin-bottom: 40px;
+            padding: 0 50px;
+            position: relative;
+        }
+
+        .genre-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: white;
+            padding-left: 10px;
+        }
+
+        .genre-carousel {
+            display: flex;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 15px 0;
+            scrollbar-width: none;
+        }
+
+        .genre-carousel::-webkit-scrollbar {
+            display: none;
+        }
+
+        .genre-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 100px;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 0.3s;
+            border: none;
+            outline: none;
+        }
+
+        .genre-section:hover .genre-nav {
+            opacity: 1;
+        }
+
+        .genre-prev {
+            left: 0;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .genre-next {
+            right: 0;
+            border-radius: 5px 0 0 5px;
+        }
+
+        .movie-card {
+            flex: 0 0 auto;
+            width: 220px;
+            margin: 0 10px;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .movie-card:hover {
+            transform: scale(1.1);
+            z-index: 5;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .movie-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .movie-info {
+            padding: 15px;
+            background: linear-gradient(to top, #000, transparent);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+
+        .movie-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .movie-genre {
+            font-size: 0.9rem;
+            color: #d2d2d2;
+        }
+
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .video-overlay video {
+            width: 80%;
+            max-width: 1000px;
+            outline: none;
+        }
+
+        .close-video {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+
+        .recommendation-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 1001;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.8);
+        }
+
+        .recommendation-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .recommendation-content img {
+            width: 150px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .recommendation-content h3 {
+            margin: 0 0 15px 0;
+            font-size: 1.5rem;
+        }
+
+        .watch-now-btn {
+            background-color: #e50914;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .watch-now-btn:hover {
+            background-color: #f40612;
+        }
+
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #e50914;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            z-index: 2000;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #c20710;
+            transform: scale(1.05);
+        }
+
+        .smart-recommendations {
+            background: linear-gradient(to right, #141414, #222, #141414);
+            padding: 20px 50px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .smart-recommendations h2 {
+            color: #fff;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .smart-recommendations h2::before {
+            content: "✨";
+            margin-right: 10px;
+        }
+
+        .smart-recommendations-btn {
+            background: linear-gradient(to right, #e50914, #b00710);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .smart-recommendations-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(229, 9, 20, 0.4);
+        }
+
+        .recommendation-category {
+            margin-bottom: 25px;
+        }
+
+        .recommendation-category h3 {
+            color: #e50914;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            padding-left: 5px;
+            border-left: 4px solid #e50914;
+        }
+
+        .recommendation-badge {
+            background-color: #e50914;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        .watched-marker {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: rgb(0, 255, 81);
+            padding: 2px 5px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+        }
+
+        .toggle-mode-btn {
+            background: linear-gradient(to right, #af4c4c, #7d2e65);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 20px auto;
+            display: block;
+            transition: all 0.3s;
+        }
+
+        .toggle-mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+    <h1 class="tecflix-header">TECFLIX</h1>
+    <button class="logout-btn" onclick="window.location.href='{{ url_for('login') }}'">Salir</button>
+
+  <!-- Carrusel principal -->
+<div class="main-carousel">
+    <div class="main-carousel-item active" data-video="static/animacion1.mp4" data-genre="Animación">
+        <div class="main-carousel-bg" style="background-image: url('static/animacion1.jpeg')"></div>
+        <div class="main-carousel-info">
+            <h3>Bebé en pañales</h3>
+            <p>Un bebé espía y su hermano mayor enfrentan una aventura inesperada para proteger el amor familiar.</p>
+           </div>
+    </div>
+
+    <div class="main-carousel-item" data-video="static/terror2.mp4" data-genre="Terror">
+        <div class="main-carousel-bg" style="background-image: url('static/terror2.jpeg')"></div>
+        <div class="main-carousel-info">
+            <h3>Maleficio</h3>
+            <p>Una maldición ancestral desata el horror en un tranquilo pueblo, cambiando la vida de sus habitantes para siempre.</p>
+          </div>
+    </div>
+
+    <div class="main-carousel-item" data-video="static/romance1.mp4" data-genre="Romance">
+        <div class="main-carousel-bg" style="background-image: url('static/romance1.jpeg')"></div>
+        <div class="main-carousel-info">
+            <h3>A todos los chicos que me enamoré</h3>
+            <p>Una adolescente enfrenta el caos amoroso cuando sus cartas secretas llegan a manos de sus antiguos enamorados.</p>
+           </div>
+    </div>
+</div> <!-- Sección de recomendaciones inteligentes -->
+    <div class="smart-recommendations">
+        <h2>Recomendaciones Inteligentes</h2>
+        <button id="smartRecommendationsBtn" class="smart-recommendations-btn">
+            Mostrar recomendaciones basadas en mi actividad
+        </button>
+        <div id="smartRecommendationsContainer" style="display: none;">
+            <!-- Las recomendaciones inteligentes se cargarán aquí -->
+        </div>
+    </div>
+
+   <!-- Carrusel de Recomendaciones (SOLO UNA VEZ) -->
+<div class="genre-section">
+    <h2 class="genre-title">Recomendaciones para ti</h2>
+    <button class="genre-nav genre-prev" onclick="moveCarousel('recommendations', -1)">‹</button>
+    <div class="genre-carousel" id="recommendations-carousel">
+        <div class="movie-card" data-video="static/animacion1.mp4" data-genre="Animación">
+            <img src="static/animacion1.jpeg" alt="Jefe en pañales">
+            <div class="movie-info">
+                <h3 class="movie-title">Jefe en pañales</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/terror2.mp4" data-genre="Terror">
+            <img src="static/terror2.jpeg" alt="Maleficio">
+            <div class="movie-info">
+                <h3 class="movie-title">Maleficio</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/romance1.mp4" data-genre="Romance">
+            <img src="static/romance1.jpeg" alt="A todos los chicos que me enamoré">
+            <div class="movie-info">
+                <h3 class="movie-title">A todos los chicos que me enamoré</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/FICCION2.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION2.jpg" alt="Avatar">
+            <div class="movie-info">
+                <h3 class="movie-title">Avatar</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/animacion3.mp4" data-genre="Animación">
+            <img src="static/animacion3.jpeg" alt="Shrek">
+            <div class="movie-info">
+                <h3 class="movie-title">Shrek</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+    </div>
+    <button class="genre-nav genre-next" onclick="moveCarousel('recommendations', 1)">›</button>
+</div>
+
+<!-- Carrusel de Terror (3 REPETICIONES) -->
+<div class="genre-section">
+    <h2 class="genre-title">Terror</h2>
+    <button class="genre-nav genre-prev" onclick="moveCarousel('terror', -1)">‹</button>
+    <div class="genre-carousel" id="terror-carousel">
+        <!-- 1ra Repetición -->
+        <div class="movie-card" data-video="static/terror1.mp4" data-genre="Terror">
+            <img src="static/terror1.jpeg" alt="Teléfono Negro">
+            <div class="movie-info">
+                <h3 class="movie-title">Teléfono Negro</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/terror2.mp4" data-genre="Terror">
+            <img src="static/terror2.jpeg" alt="Maleficio">
+            <div class="movie-info">
+                <h3 class="movie-title">Maleficio</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/terror3.mp4" data-genre="Terror">
+            <img src="static/terror3.jpeg" alt="Boda sangrienta">
+            <div class="movie-info">
+                <h3 class="movie-title">Boda sangrienta</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/terror4.mp4" data-genre="Terror">
+            <img src="static/terror4.jpg" alt="El exorcista">
+            <div class="movie-info">
+                <h3 class="movie-title">El exorcista</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/terror5.mp4" data-genre="Terror">
+            <img src="static/terror5.jpg" alt="El conjuro">
+            <div class="movie-info">
+                <h3 class="movie-title">El conjuro</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        
+        <!-- 2da Repetición -->
+        <div class="movie-card" data-video="static/terror1.mp4" data-genre="Terror">
+            <img src="static/terror1.jpeg" alt="Teléfono Negro">
+            <div class="movie-info">
+                <h3 class="movie-title">Teléfono Negro</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/terror2.mp4" data-genre="Terror">
+            <img src="static/terror2.jpeg" alt="Maleficio">
+            <div class="movie-info">
+                <h3 class="movie-title">Maleficio</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/terror3.mp4" data-genre="Terror">
+            <img src="static/terror3.jpeg" alt="Boda sangrienta">
+            <div class="movie-info">
+                <h3 class="movie-title">Boda sangrienta</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/terror4.mp4" data-genre="Terror">
+            <img src="static/terror4.jpg" alt="El exorcista">
+            <div class="movie-info">
+                <h3 class="movie-title">El exorcista</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/terror5.mp4" data-genre="Terror">
+            <img src="static/terror5.jpg" alt="El conjuro">
+            <div class="movie-info">
+                <h3 class="movie-title">El conjuro</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        
+        <!-- 3ra Repetición -->
+        <div class="movie-card" data-video="static/terror1.mp4" data-genre="Terror">
+            <img src="static/terror1.jpeg" alt="Teléfono Negro">
+            <div class="movie-info">
+                <h3 class="movie-title">Teléfono Negro</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/terror2.mp4" data-genre="Terror">
+            <img src="static/terror2.jpeg" alt="Maleficio">
+            <div class="movie-info">
+                <h3 class="movie-title">Maleficio</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/terror3.mp4" data-genre="Terror">
+            <img src="static/terror3.jpeg" alt="Boda sangrienta">
+            <div class="movie-info">
+                <h3 class="movie-title">Boda sangrienta</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/terror4.mp4" data-genre="Terror">
+            <img src="static/terror4.jpg" alt="El exorcista">
+            <div class="movie-info">
+                <h3 class="movie-title">El exorcista</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/terror5.mp4" data-genre="Terror">
+            <img src="static/terror5.jpg" alt="El conjuro">
+            <div class="movie-info">
+                <h3 class="movie-title">El conjuro</h3>
+                <p class="movie-genre">Terror</p>
+            </div>
+        </div>
+    </div>
+    <button class="genre-nav genre-next" onclick="moveCarousel('terror', 1)">›</button>
+</div>
+
+<!-- Carrusel de Romance (3 REPETICIONES) -->
+<div class="genre-section">
+    <h2 class="genre-title">Romance</h2>
+    <button class="genre-nav genre-prev" onclick="moveCarousel('romance', -1)">‹</button>
+    <div class="genre-carousel" id="romance-carousel">
+        <!-- 1ra Repetición -->
+        <div class="movie-card" data-video="static/romance1.mp4" data-genre="Romance">
+            <img src="static/romance1.jpeg" alt="A todos los chicos que me enamoré">
+            <div class="movie-info">
+                <h3 class="movie-title">A todos los chicos que me enamoré</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/romance2.mp4" data-genre="Romance">
+            <img src="static/romance2.jpg" alt="El Stand de los Besos">
+            <div class="movie-info">
+                <h3 class="movie-title">El Stand de los Besos</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/romance3.mp4" data-genre="Romance">
+            <img src="static/romance3.jpeg" alt="Corazón Malherido">
+            <div class="movie-info">
+                <h3 class="movie-title">Corazón Malherido</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/romance4.mp4" data-genre="Romance">
+            <img src="static/romance4.jpeg" alt="A dos metros sobre ti">
+            <div class="movie-info">
+                <h3 class="movie-title">A dos metros sobre ti</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/romance5.mp4" data-genre="Romance">
+            <img src="static/romance5.jpeg" alt="Orgullo y prejuicio">
+            <div class="movie-info">
+                <h3 class="movie-title">Orgullo y prejuicio</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        
+        <!-- 2da Repetición -->
+        <div class="movie-card" data-video="static/romance1.mp4" data-genre="Romance">
+            <img src="static/romance1.jpeg" alt="A todos los chicos que me enamoré">
+            <div class="movie-info">
+                <h3 class="movie-title">A todos los chicos que me enamoré</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/romance2.mp4" data-genre="Romance">
+            <img src="static/romance2.jpg" alt="El Stand de los Besos">
+            <div class="movie-info">
+                <h3 class="movie-title">El Stand de los Besos</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/romance3.mp4" data-genre="Romance">
+            <img src="static/romance3.jpeg" alt="Corazón Malherido">
+            <div class="movie-info">
+                <h3 class="movie-title">Corazón Malherido</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/romance4.mp4" data-genre="Romance">
+            <img src="static/romance4.jpeg" alt="A dos metros sobre ti">
+            <div class="movie-info">
+                <h3 class="movie-title">A dos metros sobre ti</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/romance5.mp4" data-genre="Romance">
+            <img src="static/romance5.jpeg" alt="Orgullo y prejuicio">
+            <div class="movie-info">
+                <h3 class="movie-title">Orgullo y prejuicio</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        
+        <!-- 3ra Repetición -->
+        <div class="movie-card" data-video="static/romance1.mp4" data-genre="Romance">
+            <img src="static/romance1.jpeg" alt="A todos los chicos que me enamoré">
+            <div class="movie-info">
+                <h3 class="movie-title">A todos los chicos que me enamoré</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/romance2.mp4" data-genre="Romance">
+            <img src="static/romance2.jpg" alt="El Stand de los Besos">
+            <div class="movie-info">
+                <h3 class="movie-title">El Stand de los Besos</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/romance3.mp4" data-genre="Romance">
+            <img src="static/romance3.jpeg" alt="Corazón Malherido">
+            <div class="movie-info">
+                <h3 class="movie-title">Corazón Malherido</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/romance4.mp4" data-genre="Romance">
+            <img src="static/romance4.jpeg" alt="A dos metros sobre ti">
+            <div class="movie-info">
+                <h3 class="movie-title">A dos metros sobre ti</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/romance5.mp4" data-genre="Romance">
+            <img src="static/romance5.jpeg" alt="Orgullo y prejuicio">
+            <div class="movie-info">
+                <h3 class="movie-title">Orgullo y prejuicio</h3>
+                <p class="movie-genre">Romance</p>
+            </div>
+        </div>
+    </div>
+    <button class="genre-nav genre-next" onclick="moveCarousel('romance', 1)">›</button>
+</div>
+
+<!-- Carrusel de Ciencia Ficción (3 REPETICIONES) -->
+<div class="genre-section">
+    <h2 class="genre-title">Ciencia Ficción</h2>
+    <button class="genre-nav genre-prev" onclick="moveCarousel('ciencia', -1)">‹</button>
+    <div class="genre-carousel" id="ciencia-carousel">
+        <!-- 1ra Repetición -->
+        <div class="movie-card" data-video="static/FICCION1.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION1.jpeg" alt="Stranger Things">
+            <div class="movie-info">
+                <h3 class="movie-title">Stranger Things</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/FICCION2.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION2.jpg" alt="Avatar">
+            <div class="movie-info">
+                <h3 class="movie-title">Avatar</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/FICCION3.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION3.jpg" alt="Matrix">
+            <div class="movie-info">
+                <h3 class="movie-title">Matrix</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/FICCION4.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION4.jpeg" alt="Extraterrestrial">
+            <div class="movie-info">
+                <h3 class="movie-title">Extraterrestrial</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/FICCION5.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION5.jpg" alt="Star Wars">
+            <div class="movie-info">
+                <h3 class="movie-title">Star Wars</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        
+        <!-- 2da Repetición -->
+        <div class="movie-card" data-video="static/FICCION1.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION1.jpeg" alt="Stranger Things">
+            <div class="movie-info">
+                <h3 class="movie-title">Stranger Things</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/FICCION2.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION2.jpg" alt="Avatar">
+            <div class="movie-info">
+                <h3 class="movie-title">Avatar</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/FICCION3.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION3.jpg" alt="Matrix">
+            <div class="movie-info">
+                <h3 class="movie-title">Matrix</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/FICCION4.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION4.jpeg" alt="Extraterrestrial">
+            <div class="movie-info">
+                <h3 class="movie-title">Extraterrestrial</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/FICCION5.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION5.jpg" alt="Star Wars">
+            <div class="movie-info">
+                <h3 class="movie-title">Star Wars</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        
+        <!-- 3ra Repetición -->
+        <div class="movie-card" data-video="static/FICCION1.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION1.jpeg" alt="Stranger Things">
+            <div class="movie-info">
+                <h3 class="movie-title">Stranger Things</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/FICCION2.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION2.jpg" alt="Avatar">
+            <div class="movie-info">
+                <h3 class="movie-title">Avatar</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/FICCION3.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION3.jpg" alt="Matrix">
+            <div class="movie-info">
+                <h3 class="movie-title">Matrix</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/FICCION4.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION4.jpeg" alt="Extraterrestrial">
+            <div class="movie-info">
+                <h3 class="movie-title">Extraterrestrial</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/FICCION5.mp4" data-genre="Ciencia Ficción">
+            <img src="static/FICCION5.jpg" alt="Star Wars">
+            <div class="movie-info">
+                <h3 class="movie-title">Star Wars</h3>
+                <p class="movie-genre">Ciencia Ficción</p>
+            </div>
+        </div>
+    </div>
+    <button class="genre-nav genre-next" onclick="moveCarousel('ciencia', 1)">›</button>
+</div>
+
+<!-- Carrusel de Animación (3 REPETICIONES) -->
+<div class="genre-section">
+    <h2 class="genre-title">Animación</h2>
+    <button class="genre-nav genre-prev" onclick="moveCarousel('animacion', -1)">‹</button>
+    <div class="genre-carousel" id="animacion-carousel">
+        <!-- 1ra Repetición -->
+        <div class="movie-card" data-video="static/animacion1.mp4" data-genre="Animación">
+            <img src="static/animacion1.jpeg" alt="Jefe en pañales">
+            <div class="movie-info">
+                <h3 class="movie-title">Jefe en pañales</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/animacion2.mp4" data-genre="Animación">
+            <img src="static/animacion2.jpeg" alt="Hotel Transilvania">
+            <div class="movie-info">
+                <h3 class="movie-title">Hotel Transilvania</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/animacion3.mp4" data-genre="Animación">
+            <img src="static/animacion3.jpeg" alt="Shrek">
+            <div class="movie-info">
+                <h3 class="movie-title">Shrek</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/animacion4.mp4" data-genre="Animación">
+            <img src="static/animacion4.jpeg" alt="Los Minions">
+            <div class="movie-info">
+                <h3 class="movie-title">Los Minions</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/animacion5.mp4" data-genre="Animación">
+            <img src="static/animacion5.jpeg" alt="Mascotas">
+            <div class="movie-info">
+                <h3 class="movie-title">Mascotas</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        
+        <!-- 2da Repetición -->
+        <div class="movie-card" data-video="static/animacion1.mp4" data-genre="Animación">
+            <img src="static/animacion1.jpeg" alt="Jefe en pañales">
+            <div class="movie-info">
+                <h3 class="movie-title">Jefe en pañales</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/animacion2.mp4" data-genre="Animación">
+            <img src="static/animacion2.jpeg" alt="Hotel Transilvania">
+            <div class="movie-info">
+                <h3 class="movie-title">Hotel Transilvania</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/animacion3.mp4" data-genre="Animación">
+            <img src="static/animacion3.jpeg" alt="Shrek">
+            <div class="movie-info">
+                <h3 class="movie-title">Shrek</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/animacion4.mp4" data-genre="Animación">
+            <img src="static/animacion4.jpeg" alt="Los Minions">
+            <div class="movie-info">
+                <h3 class="movie-title">Los Minions</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/animacion5.mp4" data-genre="Animación">
+            <img src="static/animacion5.jpeg" alt="Mascotas">
+            <div class="movie-info">
+                <h3 class="movie-title">Mascotas</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        
+        <!-- 3ra Repetición -->
+        <div class="movie-card" data-video="static/animacion1.mp4" data-genre="Animación">
+            <img src="static/animacion1.jpeg" alt="Jefe en pañales">
+            <div class="movie-info">
+                <h3 class="movie-title">Jefe en pañales</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/animacion2.mp4" data-genre="Animación">
+            <img src="static/animacion2.jpeg" alt="Hotel Transilvania">
+            <div class="movie-info">
+                <h3 class="movie-title">Hotel Transilvania</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/animacion3.mp4" data-genre="Animación">
+            <img src="static/animacion3.jpeg" alt="Shrek">
+            <div class="movie-info">
+                <h3 class="movie-title">Shrek</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/animacion4.mp4" data-genre="Animación">
+            <img src="static/animacion4.jpeg" alt="Los Minions">
+            <div class="movie-info">
+                <h3 class="movie-title">Los Minions</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+        <div class="movie-card" data-video="static/animacion5.mp4" data-genre="Animación">
+            <img src="static/animacion5.jpeg" alt="Mascotas">
+            <div class="movie-info">
+                <h3 class="movie-title">Mascotas</h3>
+                <p class="movie-genre">Animación</p>
+            </div>
+        </div>
+    </div>
+    <button class="genre-nav genre-next" onclick="moveCarousel('animacion', 1)">›</button>
+</div>
+    <!-- Reproductor de video -->
+    <div class="video-overlay">
+        <button class="close-video">&times;</button>
+        <video controls autoplay></video>
+    </div>
+
+    <!-- Recomendación consecuente -->
+    <div class="recommendation-modal" id="recommendation-modal">
+        <div class="recommendation-content">
+            <img id="recommendation-img" src="" alt="Película recomendada">
+            <h3 id="recommendation-title"></h3>
+            <button class="watch-now-btn" id="watch-recommendation-btn">Ver ahora</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentMainSlide = 0;
+        let currentGenre = null;
+        let currentMovie = null;
+        let recommendationInterval;
+        const mainCarouselItems = document.querySelectorAll('.main-carousel-item');
+        const videoOverlay = document.querySelector('.video-overlay');
+        const videoPlayer = videoOverlay.querySelector('video');
+        const closeVideoBtn = document.querySelector('.close-video');
+        const recommendationModal = document.getElementById('recommendation-modal');
+        const watchRecommendationBtn = document.getElementById('watch-recommendation-btn');
+        const smartRecommendationsBtn = document.getElementById('smartRecommendationsBtn');
+        const smartRecommendationsContainer = document.getElementById('smartRecommendationsContainer');
+        let currentMode = localStorage.getItem('recommendationMode') || 'mixed';
+
+        // Datos de todas las películas disponibles por género
+        const allMoviesByGenre = {
+            'Animación': [
+                { title: 'Jefe en pañales', image: 'static/animacion1.jpeg', video: 'static/animacion1.mp4' },
+                { title: 'Hotel Transilvania', image: 'static/animacion2.jpeg', video: 'static/animacion2.mp4' },
+                { title: 'Shrek', image: 'static/animacion3.jpeg', video: 'static/animacion3.mp4' },
+                { title: 'Los Minions', image: 'static/animacion4.jpeg', video: 'static/animacion4.mp4' },
+                { title: 'Mascotas', image: 'static/animacion5.jpeg', video: 'static/animacion5.mp4' }
+            ],
+            'Terror': [
+                { title: 'Teléfono Negro', image: 'static/terror1.jpeg', video: 'static/terror1.mp4' },
+                { title: 'Maleficio', image: 'static/terror2.jpeg', video: 'static/terror2.mp4' },
+                { title: 'Boda sangrienta', image: 'static/terror3.jpeg', video: 'static/terror3.mp4' },
+                { title: 'El exorcista', image: 'static/terror4.jpg', video: 'static/terror4.mp4' },
+                { title: 'El conjuro', image: 'static/terror5.jpg', video: 'static/terror5.mp4' }
+            ],
+            'Romance': [
+                { title: 'A todos los chicos que me enamoré', image: 'static/romance1.jpeg', video: 'static/romance1.mp4' },
+                { title: 'El Stand de los Besos', image: 'static/romance2.jpg', video: 'static/romance2.mp4' },
+                { title: 'Corazón Malherido', image: 'static/romance3.jpeg', video: 'static/romance3.mp4' },
+                { title: 'A dos metros sobre ti', image: 'static/romance4.jpeg', video: 'static/romance4.mp4' },
+                { title: 'Orgullo y prejuicio', image: 'static/romance5.jpeg', video: 'static/romance5.mp4' }
+            ],
+            'Ciencia Ficción': [
+                { title: 'Stranger Things', image: 'static/FICCION1.jpeg', video: 'static/FICCION1.mp4' },
+                { title: 'Avatar', image: 'static/FICCION2.jpg', video: 'static/FICCION2.mp4' },
+                { title: 'Matrix', image: 'static/FICCION3.jpg', video: 'static/FICCION3.mp4' },
+                { title: 'Extraterrestrial', image: 'static/FICCION4.jpeg', video: 'static/FICCION4.mp4' },
+                { title: 'Star Wars', image: 'static/FICCION5.jpg', video: 'static/FICCION5.mp4' }
+            ]
+        };
+
+        // Historial de visualización del usuario
+        let userViewingHistory = JSON.parse(localStorage.getItem('userViewingHistory')) || {
+            'Animación': [],
+            'Terror': [],
+            'Romance': [],
+            'Ciencia Ficción': []
+        };
+
+        // Función para actualizar el historial de visualización
+        function updateViewingHistory(genre, title) {
+            if (!userViewingHistory[genre].includes(title)) {
+                userViewingHistory[genre].push(title);
+                localStorage.setItem('userViewingHistory', JSON.stringify(userViewingHistory));
+            }
+        }
+
+        // Función para obtener recomendaciones híbridas
+        function getHybridRecommendations() {
+            const recommendations = {};
+            const allGenres = Object.keys(allMoviesByGenre);
+            
+            // 1. Identificar el género más visto
+            let mainGenre = null;
+            let mainGenreCount = 0;
+            
+            for (const genre in userViewingHistory) {
+                if (userViewingHistory[genre].length > mainGenreCount) {
+                    mainGenreCount = userViewingHistory[genre].length;
+                    mainGenre = genre;
+                }
+            }
+            
+            // 2. Configurar el modo de recomendación
+            const useHybridMode = currentMode === 'mixed' || (currentMode !== 'focused' && mainGenreCount < 3);
+            
+            if (useHybridMode) {
+                // MODO MEZCLADO: Recomendaciones variadas de diferentes géneros
+                const shuffledGenres = [...allGenres].sort(() => 0.5 - Math.random());
+                const selectedGenres = shuffledGenres.slice(0, 3); // 3 géneros aleatorios
+                
+                selectedGenres.forEach(genre => {
+                    const movies = [...allMoviesByGenre[genre]];
+                    const watchedInGenre = userViewingHistory[genre] || [];
+                    
+                    // Mezclar películas vistas y no vistas
+                    recommendations[genre] = {
+                        reason: `Variedad de ${genre}`,
+                        movies: [
+                            ...movies.filter(m => !watchedInGenre.includes(m.title)),
+                            ...movies.filter(m => watchedInGenre.includes(m.title))
+                        ].slice(0, 5)
+                    };
+                });
+            } else {
+                // MODO ENFOCADO: Recomendaciones del género principal
+                const unwatchedMovies = allMoviesByGenre[mainGenre].filter(
+                    m => !userViewingHistory[mainGenre].includes(m.title)
+                );
+                const watchedMovies = allMoviesByGenre[mainGenre].filter(
+                    m => userViewingHistory[mainGenre].includes(m.title)
+                );
+                
+                recommendations[mainGenre] = {
+                    reason: `Porque te gusta ${mainGenre} (${mainGenreCount} vistas)`,
+                    movies: [
+                        ...unwatchedMovies,
+                        ...watchedMovies
+                    ].slice(0, 5)
+                };
+                
+                // Añadir 1-2 géneros secundarios
+                const otherGenres = allGenres.filter(g => g !== mainGenre);
+                const secondaryGenres = [...otherGenres].sort(() => 0.5 - Math.random()).slice(0, 2);
+                
+                secondaryGenres.forEach(genre => {
+                    recommendations[genre] = {
+                        reason: `Para variar un poco`,
+                        movies: allMoviesByGenre[genre]
+                            .sort(() => 0.5 - Math.random())
+                            .slice(0, 3)
+                    };
+                });
+            }
+            
+            return recommendations;
+        }
+
+        // Función para mostrar las recomendaciones híbridas
+        function showHybridRecommendations() {
+            const recommendations = getHybridRecommendations();
+            smartRecommendationsContainer.innerHTML = '';
+            
+            // Ordenar géneros: principal primero, luego los demás
+            const sortedGenres = Object.keys(recommendations).sort((a, b) => 
+                recommendations[b].movies.length - recommendations[a].movies.length
+            );
+            
+            sortedGenres.forEach(genre => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'recommendation-category';
+                
+                const title = document.createElement('h3');
+                title.innerHTML = `${genre} <span class="recommendation-badge">${recommendations[genre].reason}</span>`;
+                
+                const carousel = document.createElement('div');
+                carousel.className = 'genre-carousel';
+                
+                recommendations[genre].movies.forEach(movie => {
+                    const isWatched = userViewingHistory[genre]?.includes(movie.title);
+                    
+                    const movieCard = document.createElement('div');
+                    movieCard.className = 'movie-card';
+                    movieCard.setAttribute('data-video', movie.video);
+                    movieCard.setAttribute('data-genre', genre);
+                    movieCard.innerHTML = `
+                        <img src="${movie.image}" alt="${movie.title}">
+                        <div class="movie-info">
+                            <h3 class="movie-title">${movie.title}</h3>
+                            <p class="movie-genre">${genre}</p>
+                        </div>
+                        ${isWatched ? '<div class="watched-marker">✔</div>' : ''}
+                    `;
+                    
+                    movieCard.addEventListener('click', function() {
+                        playMovie(movie.video, genre, movie.title);
+                    });
+                    
+                    carousel.appendChild(movieCard);
+                });
+                
+                categoryDiv.appendChild(title);
+                categoryDiv.appendChild(carousel);
+                smartRecommendationsContainer.appendChild(categoryDiv);
+            });
+            
+            // Añadir botón para alternar entre modos
+            const toggleBtn = document.createElement('button');
+            toggleBtn.className = 'toggle-mode-btn';
+            toggleBtn.textContent = 'Cambiar a modo ' + 
+                (currentMode === 'focused' ? 'mezclado' : 'enfocado');
+            
+            toggleBtn.addEventListener('click', function() {
+                currentMode = currentMode === 'focused' ? 'mixed' : 'focused';
+                localStorage.setItem('recommendationMode', currentMode);
+                showHybridRecommendations();
+            });
+            
+            smartRecommendationsContainer.appendChild(toggleBtn);
+        }
+
+        // Función para alternar la visualización de recomendaciones
+        function toggleSmartRecommendations() {
+            if (smartRecommendationsContainer.style.display === 'none') {
+                showHybridRecommendations();
+                smartRecommendationsContainer.style.display = 'block';
+                smartRecommendationsBtn.textContent = 'Ocultar recomendaciones';
+            } else {
+                smartRecommendationsContainer.style.display = 'none';
+                smartRecommendationsBtn.textContent = 'Mostrar recomendaciones basadas en mi actividad';
+            }
+        }
+
+        // Función para obtener recomendaciones personalizadas
+        function getPersonalizedRecommendations() {
+            const recommendations = [];
+            const allGenres = Object.keys(allMoviesByGenre);
+            
+            // Mezclar los géneros para aleatoriedad
+            const shuffledGenres = [...allGenres].sort(() => 0.5 - Math.random());
+            
+            // Tomar 2-3 géneros aleatorios
+            const selectedGenres = shuffledGenres.slice(0, 2 + Math.floor(Math.random() * 2));
+            
+            // Para cada género seleccionado, agregar 1-2 películas
+            selectedGenres.forEach(genre => {
+                const movies = [...allMoviesByGenre[genre]];
+                const count = 1 + Math.floor(Math.random() * 2);
+                
+                for (let i = 0; i < count && movies.length > 0; i++) {
+                    const randomIndex = Math.floor(Math.random() * movies.length);
+                    recommendations.push({
+                        ...movies[randomIndex],
+                        genre: genre
+                    });
+                    movies.splice(randomIndex, 1); // Evitar duplicados
+                }
+            });
+            
+            // Mezclar las recomendaciones finales
+            return recommendations.sort(() => 0.5 - Math.random());
+        }
+
+        // Función para cargar recomendaciones personalizadas
+        function loadPersonalizedRecommendations() {
+            const recommendations = getPersonalizedRecommendations();
+            const container = document.getElementById('recommendations-carousel');
+            container.innerHTML = '';
+
+            recommendations.forEach(movie => {
+                const movieElement = document.createElement('div');
+                movieElement.className = 'movie-card';
+                movieElement.setAttribute('data-video', movie.video);
+                movieElement.setAttribute('data-genre', movie.genre);
+                movieElement.innerHTML = `
+                    <img src="${movie.image}" alt="${movie.title}">
+                    <div class="movie-info">
+                        <h3 class="movie-title">${movie.title}</h3>
+                        <p class="movie-genre">${movie.genre}</p>
+                    </div>
+                `;
+                container.appendChild(movieElement);
+            });
+
+            // Agregar event listeners a las nuevas recomendaciones
+            document.querySelectorAll('#recommendations-carousel .movie-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    playMovie(
+                        this.getAttribute('data-video'),
+                        this.getAttribute('data-genre'),
+                        this.querySelector('.movie-title').textContent
+                    );
+                });
+            });
+        }
+
+        // Función para reproducir película
+        function playMovie(videoSrc, genre, title) {
+            videoPlayer.src = videoSrc;
+            videoOverlay.style.display = 'flex';
+            videoPlayer.play();
+            
+            // Actualizar historial de visualización
+            updateViewingHistory(genre, title);
+            
+            // Guardar información de la película actual
+            currentGenre = genre;
+            currentMovie = title;
+        }
+
+        // Función para mostrar recomendación consecuente
+        function showRecommendation() {
+            if (!currentGenre || !currentMovie) return;
+
+            // Obtener películas del mismo género excluyendo la actual
+            const sameGenreMovies = allMoviesByGenre[currentGenre].filter(
+                movie => movie.title !== currentMovie
+            );
+            
+            // Si no hay suficientes películas del mismo género, mezclar con otros géneros
+            let recommendedMovie;
+            if (sameGenreMovies.length > 0) {
+                // 70% de probabilidad de recomendar del mismo género
+                if (Math.random() < 0.7) {
+                    recommendedMovie = sameGenreMovies[Math.floor(Math.random() * sameGenreMovies.length)];
+                    recommendedMovie.genre = currentGenre;
+                } else {
+                    // 30% de probabilidad de recomendar de otro género
+                    const otherGenres = Object.keys(allMoviesByGenre).filter(g => g !== currentGenre);
+                    const randomGenre = otherGenres[Math.floor(Math.random() * otherGenres.length)];
+                    const movies = allMoviesByGenre[randomGenre];
+                    recommendedMovie = movies[Math.floor(Math.random() * movies.length)];
+                    recommendedMovie.genre = randomGenre;
+                }
+            } else {
+                // Si no hay películas del mismo género, recomendar cualquier película
+                const allGenres = Object.keys(allMoviesByGenre);
+                const randomGenre = allGenres[Math.floor(Math.random() * allGenres.length)];
+                const movies = allMoviesByGenre[randomGenre];
+                recommendedMovie = movies[Math.floor(Math.random() * movies.length)];
+                recommendedMovie.genre = randomGenre;
+            }
+
+            // Mostrar el modal de recomendación
+            document.getElementById('recommendation-img').src = recommendedMovie.image;
+            document.getElementById('recommendation-title').textContent = recommendedMovie.title;
+            
+            // Configurar el botón para reproducir la recomendación
+            watchRecommendationBtn.onclick = function() {
+                playMovie(recommendedMovie.video, recommendedMovie.genre, recommendedMovie.title);
+                recommendationModal.style.display = 'none';
+            };
+            
+            recommendationModal.style.display = 'block';
+        }
+
+        // Funciones del carrusel principal
+        function showMainSlide(index) {
+            mainCarouselItems.forEach(item => item.classList.remove('active'));
+            mainCarouselItems[index].classList.add('active');
+        }
+
+        function nextMainSlide() {
+            currentMainSlide = (currentMainSlide + 1) % mainCarouselItems.length;
+            showMainSlide(currentMainSlide);
+        }
+
+        // Función para mover los carruseles
+        function moveCarousel(carouselId, direction) {
+            const carousel = document.getElementById(`${carouselId}-carousel`);
+            const scrollAmount = direction * 300;
+            carousel.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+        }
+
+        // Auto-scroll para recomendaciones
+        function startRecommendationsAutoScroll() {
+            const container = document.getElementById('recommendations-carousel');
+            let scrollDirection = 1;
+            
+            recommendationInterval = setInterval(() => {
+                const maxScroll = container.scrollWidth - container.clientWidth;
+                
+                if (container.scrollLeft + container.clientWidth >= container.scrollWidth) {
+                    // Volver al inicio suavemente
+                    container.scrollTo({
+                        left: 0,
+                        behavior: 'smooth'
+                    });
+                } else {
+                    // Continuar desplazando
+                    container.scrollBy({
+                        left: 200 * scrollDirection,
+                        behavior: 'smooth'
+                    });
+                }
+            }, 3000);
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Botones de reproducción del carrusel principal
+            document.querySelectorAll('.main-carousel-btn').forEach((btn, index) => {
+                btn.addEventListener('click', function() {
+                    const item = mainCarouselItems[index];
+                    playMovie(
+                        item.getAttribute('data-video'),
+                        item.getAttribute('data-genre'),
+                        item.querySelector('h3').textContent
+                    );
+                });
+            });
+// Función para reproducir película desde el carrusel principal
+function playCarouselMovie(button) {
+    // Obtener el elemento padre (main-carousel-item) que contiene los datos
+    const carouselItem = button.closest('.main-carousel-item');
+    
+    // Extraer los datos necesarios
+    const videoSrc = carouselItem.getAttribute('data-video');
+    const genre = carouselItem.getAttribute('data-genre');
+    const title = carouselItem.querySelector('h3').textContent;
+    
+    // Reproducir la película
+    playMovie(videoSrc, genre, title);
+}
+
+// Función para reproducir película (existente, solo para referencia)
+function playMovie(videoSrc, genre, title) {
+    videoPlayer.src = videoSrc;
+    videoOverlay.style.display = 'flex';
+    videoPlayer.play();
+    
+    // Actualizar historial de visualización
+    updateViewingHistory(genre, title);
+    
+    // Guardar información de la película actual
+    currentGenre = genre;
+    currentMovie = title;
+}
+            // Botones de las tarjetas de película
+            document.querySelectorAll('.movie-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    playMovie(
+                        this.getAttribute('data-video'),
+                        this.getAttribute('data-genre'),
+                        this.querySelector('.movie-title').textContent
+                    );
+                });
+            });
+
+            // Cerrar reproductor de video
+            closeVideoBtn.addEventListener('click', function() {
+                videoOverlay.style.display = 'none';
+                videoPlayer.pause();
+                videoPlayer.currentTime = 0;
+                
+                // Mostrar recomendación después de ver una película
+                setTimeout(showRecommendation, 1000);
+            });
+
+            // Cerrar al hacer clic fuera del video
+            videoOverlay.addEventListener('click', function(e) {
+                if (e.target === videoOverlay) {
+                    videoOverlay.style.display = 'none';
+                    videoPlayer.pause();
+                    videoPlayer.currentTime = 0;
+                    setTimeout(showRecommendation, 1000);
+                }
+            });
+
+            // Cerrar modal de recomendación al hacer clic fuera
+            recommendationModal.addEventListener('click', function(e) {
+                if (e.target === recommendationModal) {
+                    recommendationModal.style.display = 'none';
+                }
+            });
+
+            // Botón de recomendaciones inteligentes
+            smartRecommendationsBtn.addEventListener('click', toggleSmartRecommendations);
+        }
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mostrar primer slide del carrusel principal
+            showMainSlide(currentMainSlide);
+            
+            // Configurar intervalo para carrusel principal
+            setInterval(nextMainSlide, 5000);
+            
+            // Cargar recomendaciones personalizadas
+            loadPersonalizedRecommendations();
+            
+            // Configurar auto-scroll para recomendaciones
+            startRecommendationsAutoScroll();
+            
+            // Configurar event listeners
+            setupEventListeners();
+        });
+    </script>
+</body>
+</html>

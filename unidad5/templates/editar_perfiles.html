@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Perfiles</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #141414;
+            color: #e5e5e5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        .perfil-form {
+            background-color: #222;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            width: 300px;
+        }
+        .perfil-form h2 {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            background-color: #333;
+            color: #e5e5e5;
+        }
+        .form-actions {
+            text-align: center;
+        }
+        .form-actions button {
+            background-color: #e50914;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease;
+        }
+        .form-actions button:hover {
+            background-color: #c40812;
+        }
+        .profile-image-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Editar Perfiles</h1>
+    <form method="POST" action="/editar_perfiles" enctype="multipart/form-data">
+        {% for perfil in perfiles %}
+        <div class="perfil-form">
+            <h2>Perfil {{ loop.index }}</h2>
+            <div class="form-group">
+                <label for="nombre{{ perfil.id }}">Nombre del Perfil:</label>
+                <input type="text" id="nombre{{ perfil.id }}" name="nombre{{ perfil.id }}" value="{{ perfil.nombre }}">
+            </div>
+            <div class="form-group">
+                <label for="foto{{ perfil.id }}">Foto del Perfil:</label>
+                <input type="file" id="foto{{ perfil.id }}" name="foto{{ perfil.id }}" accept="image/*">
+                {% if perfil.foto %}
+                <img src="{{ url_for('static', filename=perfil.foto) }}" alt="Foto Perfil {{ perfil.nombre }}" class="profile-image-preview">
+                {% endif %}
+                <img id="preview_foto_{{ perfil.id }}" src="#" alt="Vista Previa" class="profile-image-preview" style="display:none;"> </div>
+        </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit">Guardar Cambios</button>
+            <p><a href="/seleccionar_perfil" style="color: #aaa; text-decoration: none;">Volver a Selección de Perfil</a></p>
+        </div>
+    </form>
+    <script>
+         // Obtiene todos los inputs de tipo archivo y las imágenes de vista previa
+         const fotoInputs = document.querySelectorAll('input[type="file"]');
+         const previewImages = document.querySelectorAll('.profile-image-preview');
+
+         // Itera sobre cada input de archivo
+         fotoInputs.forEach((fotoInput, index) => {
+             // Agrega un listener al input para el evento 'change'
+             fotoInput.addEventListener('change', function(event) {
+                 // Obtiene el primer archivo seleccionado
+                 const file = event.target.files[0];
+                 const previewImage = previewImages[index]; // Obtiene la imagen de vista previa correspondiente
+
+                 // Si hay un archivo
+                 if (file) {
+                     // Crea un nuevo objeto FileReader
+                     const reader = new FileReader();
+
+                     // Agrega un listener al FileReader para el evento 'load'
+                     reader.onload = function(e) {
+                         // Establece el atributo 'src' de la imagen de vista previa con la data URL del archivo
+                         previewImage.src = e.target.result;
+                         previewImage.style.display = 'block'; // Muestra la imagen de vista previa
+                     }
+
+                     // Lee el archivo como una data URL
+                     reader.readAsDataURL(file);
+                 } else {
+                     // Si no hay archivo, oculta la imagen de vista previa
+                     previewImage.src = '#';
+                     previewImage.style.display = 'none';
+                 }
+             });
+         });
+     </script>
+</body>
+</html>
+

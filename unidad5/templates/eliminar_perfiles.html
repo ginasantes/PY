@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eliminar Perfiles</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #141414;
+            color: #e5e5e5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        .perfiles-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .perfil {
+            background-color: #222;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            width: 150px;
+            height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .perfil-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            background-color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .perfil-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .perfil-nombre {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .eliminar-boton {
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease;
+            text-decoration: none;
+            margin-top: 15px; /* Espacio sobre el botón */
+        }
+        .eliminar-boton:hover {
+            background-color: #ff0000;
+        }
+        .volver-link {
+            color: #aaa;
+            text-decoration: none;
+            margin-top: 20px;
+        }
+        .volver-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h1>Eliminar Perfiles</h1>
+    <div class="perfiles-container">
+        {% for perfil in perfiles %}
+        <div class="perfil">
+            <div class="perfil-avatar">
+                {% if perfil.foto %}
+                <img src="{{ url_for('static', filename=perfil.foto) }}" alt="{{ perfil.nombre }}">
+                {% else %}
+                {{ perfil.nombre[0]|upper }}
+                {% endif %}
+            </div>
+            <div class="perfil-nombre">{{ perfil.nombre }}</div>
+            <button class="eliminar-boton" onclick="confirmarEliminar({{ perfil.id }})">Eliminar</button>
+        </div>
+        {% endfor %}
+    </div>
+    <a href="/seleccionar_perfil" class="volver-link">Volver a Selección de Perfil</a>
+
+    <script>
+        function confirmarEliminar(perfilId) {
+            if (confirm("¿Estás seguro de que deseas eliminar este perfil? Esta acción no se puede deshacer.")) {
+                window.location.href = `/eliminar_perfil/${perfilId}`;
+            }
+        }
+    </script>
+</body>
+</html>

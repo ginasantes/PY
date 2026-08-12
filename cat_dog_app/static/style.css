@@ -1,0 +1,114 @@
+body {
+   font-family: 'Coming Soon', cursive;
+   display: flex;
+   height: 100vh;
+   margin: 0;
+   background: linear-gradient(135deg, #79fff8, #1ae4b1);
+   justify-content: center;
+   align-items: center;
+   position: relative;
+   overflow: hidden;
+}
+
+/* Agregamos figuras de perros y gatos */
+body::before, body::after {
+   content: "🐱";
+   font-size: 100px;
+   position: absolute;
+   opacity: 0.2;
+}
+
+body::before {
+   top: 10%;
+   left: 10%;
+   transform: rotate(-15deg);
+}
+
+body::after {
+   bottom: 10%;
+   right: 10%;
+   content: "🐶";
+   transform: rotate(15deg);
+}
+
+.container {
+   background: #ffffff;
+   padding: 40px;
+   border-radius: 12px;
+   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+   text-align: center;
+   width: 100%;
+   max-width: 450px;
+   transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.container:hover {
+   transform: translateY(-3px);
+   box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+}
+
+h1 {
+   color: #333;
+   font-size: 26px;
+   font-weight: 600;
+   margin-bottom: 20px;
+}
+
+form {
+   display: flex;
+   flex-direction: column;
+   gap: 15px;
+}
+
+input[type="file"] {
+   border: 2px solid #d1d9e6;
+   border-radius: 8px;
+   padding: 12px;
+   background: #f9fafc;
+   cursor: pointer;
+   transition: border 0.3s ease;
+}
+
+input[type="file"]:hover {
+   border-color: #6c757d;
+}
+
+button {
+   background: #1ab5e4;
+   color: white;
+   border: none;
+   border-radius: 8px;
+   padding: 12px;
+   cursor: pointer;
+   font-size: 16px;
+   font-weight: 500;
+   transition: background 0.3s ease, transform 0.2s ease;
+}
+
+button:hover {
+   background: #4ef7d2;
+   transform: translateY(-2px);
+}
+
+.result {
+   margin-top: 20px;
+   text-align: center;
+   padding: 15px;
+   background: #f8f9fa;
+   border-radius: 10px;
+   box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
+}
+
+.result h2 {
+   color: #333;
+   font-size: 18px;
+   font-weight: 500;
+   margin-bottom: 10px;
+}
+
+.result img {
+   max-width: 100%;
+   border-radius: 10px;
+   margin-top: 10px;
+   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}

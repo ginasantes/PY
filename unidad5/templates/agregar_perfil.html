@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agregar Perfil</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #141414;
+            color: #e5e5e5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        .perfil-form {
+            background-color: #222;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            width: 300px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            background-color: #333;
+            color: #e5e5e5;
+        }
+        .form-actions {
+            text-align: center;
+        }
+        .form-actions button {
+            background-color: #e50914;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s ease;
+        }
+        .form-actions button:hover {
+            background-color: #c40812;
+        }
+        .profile-image-preview {  /* Nueva clase para la vista previa de la imagen */
+             width: 80px;       /* Tamaño de la vista previa */
+             height: 80px;
+             border-radius: 50%;  /* Hace que la imagen sea un círculo */
+             object-fit: cover;    /* Asegura que la imagen se ajuste al círculo */
+             margin-top: 10px;    /* Espacio entre el input y la vista previa */
+         }
+    </style>
+</head>
+<body>
+    <h1>Agregar Perfil</h1>
+    <form method="POST" action="/agregar_perfil" enctype="multipart/form-data" class="perfil-form">
+        <div class="form-group">
+            <label for="nombre_perfil">Nombre del Perfil:</label>
+            <input type="text" id="nombre_perfil" name="nombre_perfil" required>
+        </div>
+        <div class="form-group">
+            <label for="foto_perfil">Foto del Perfil:</label>
+            <input type="file" id="foto_perfil" name="foto_perfil" accept="image/*">
+            <img id="preview_foto_perfil" src="#" alt="Vista Previa" class="profile-image-preview" style="display:none;"> </div>
+        <div class="form-actions">
+            <button type="submit">Agregar Perfil</button>
+        </div>
+    </form>
+    <p><a href="/seleccionar_perfil" style="color: #aaa; text-decoration: none;">Volver a Selección de Perfil</a></p>
+    <script>
+         // Obtiene el input de tipo archivo y la imagen de vista previa
+         const fotoInput = document.getElementById('foto_perfil');
+         const previewImage = document.getElementById('preview_foto_perfil');
+
+         // Agrega un listener al input para el evento 'change'
+         fotoInput.addEventListener('change', function(event) {
+             // Obtiene el primer archivo seleccionado
+             const file = event.target.files[0];
+
+             // Si hay un archivo
+             if (file) {
+                 // Crea un nuevo objeto FileReader
+                 const reader = new FileReader();
+
+                 // Agrega un listener al FileReader para el evento 'load'
+                 reader.onload = function(e) {
+                     // Establece el atributo 'src' de la imagen de vista previa con la data URL del archivo
+                     previewImage.src = e.target.result;
+                     previewImage.style.display = 'block'; // Muestra la imagen de vista previa
+                 }
+
+                 // Lee el archivo como una data URL
+                 reader.readAsDataURL(file);
+             } else {
+                 // Si no hay archivo, oculta la imagen de vista previa
+                 previewImage.src = '#';
+                 previewImage.style.display = 'none';
+             }
+         });
+     </script>
+</body>
+</html>
+
